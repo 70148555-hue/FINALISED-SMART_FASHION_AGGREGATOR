@@ -1,0 +1,17 @@
+{
+  "productName": "Replace with the exact outfit name and variant",
+  "brand": "AIK Atelier",
+  "category": "Clothing",
+  "sources": [
+    {
+      "sellerName": "LAAM",
+      "sourceUrl": "PASTE_VERIFIED_LAAM_PRODUCT_URL",
+      "sku": ""
+    },
+    {
+      "sellerName": "AIK Atelier",
+      "sourceUrl": "PASTE_VERIFIED_AIK_PRODUCT_URL",
+      "sku": ""
+    }
+  ]
+}

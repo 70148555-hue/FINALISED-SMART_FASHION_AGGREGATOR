@@ -1,0 +1,57 @@
+
+import { Routes } from '@angular/router';
+import { adminGuard } from './guards/admin.guard';
+import { AdminDashboardComponent } from './components/admin/admin-dashboard.component';
+import { AdminSectionComponent } from './components/admin/admin-section.component';
+
+export const routes: Routes = [
+
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        component: AdminDashboardComponent
+      },
+      {
+        path: 'products',
+        component: AdminSectionComponent,
+        data: {
+          title: 'Product Management',
+          description: 'Add, update, view and delete fashion products.'
+        }
+      },
+      {
+        path: 'categories',
+        component: AdminSectionComponent,
+        data: {
+          title: 'Category Management',
+          description: 'Manage your fashion product categories.'
+        }
+      },
+      {
+        path: 'sellers',
+        component: AdminSectionComponent,
+        data: {
+          title: 'Seller Management',
+          description: 'Manage marketplace sellers and their websites.'
+        }
+      },
+      {
+        path: 'prices',
+        component: AdminSectionComponent,
+        data: {
+          title: 'Price Management',
+          description: 'Manage product prices and seller price records.'
+        }
+      }
+    ]
+  },
+
+  {
+    path: '**',
+    redirectTo: ''
+  }
+
+];

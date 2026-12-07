@@ -1,6 +1,11 @@
+import { RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth.service';
+import { LoginComponent } from './components/login/login';
+import { RegisterComponent } from './components/register/register';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+
 
 import {
   ProductService,
@@ -43,17 +48,24 @@ interface SellerOffer {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+  CommonModule,
+  FormsModule,
+   RouterOutlet,
+  RegisterComponent,
+  LoginComponent
+],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App implements OnInit {
 
   constructor(
-    private productService: ProductService,
-    private cdr: ChangeDetectorRef
-  ) {}
-
+  private productService: ProductService,
+  private cdr: ChangeDetectorRef,
+  public authService: AuthService
+) {}
+showRegister = false;
   // LOADING AND ERROR SETTINGS
   isLoading = true;
   apiError = '';
@@ -64,7 +76,33 @@ export class App implements OnInit {
   selectedBrand = 'All';
   maxPrice = 15000;
   sortBy = 'featured';
+showLogin = false;
+isLoggedIn = false;
 
+openLogin(): void {
+  this.showLogin = true;
+  this.showRegister = false;
+}
+
+closeLogin(): void {
+  this.showLogin = false;
+}
+
+
+
+handleLoginSuccess(): void {
+  this.isLoggedIn = true;
+  this.showLogin = false;
+
+  this.cdr.markForCheck();
+}
+
+logout(): void {
+  this.authService.logout();
+  this.isLoggedIn = false;
+
+  this.cdr.markForCheck();
+}
   // SEARCH SUGGESTIONS
   showSearchSuggestions = false;
 
@@ -108,13 +146,22 @@ export class App implements OnInit {
 
     return images[id] || '/images/tshirt.jpg';
   }
+openRegister(): void {
+  this.showRegister = true;
+  this.showLogin = false;
+}
 
+closeRegister(): void {
+  this.showRegister = false;
+}
   // INITIALIZE APPLICATION
   ngOnInit(): void {
-    this.loadProducts();
-    this.loadCategories();
-    this.loadProductPrices();
-  }
+  this.isLoggedIn = this.authService.isLoggedIn();
+
+  this.loadProducts();
+  this.loadCategories();
+  this.loadProductPrices();
+}
 
   // MAXIMUM PRICE IN HISTORY
   get maxHistoryPrice(): number {
@@ -148,7 +195,7 @@ export class App implements OnInit {
           oldPrice: Number(item.price),
           discount: 0,
 
-          image: this.getLocalProductImage(item.id),
+          image: item.imageUrl || this.getLocalProductImage(item.id),
           tag: 'DATABASE',
           description: item.description
 
