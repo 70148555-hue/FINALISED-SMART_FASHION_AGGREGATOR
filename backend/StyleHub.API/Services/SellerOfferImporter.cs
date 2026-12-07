@@ -33,6 +33,19 @@ public sealed class SellerOfferImporter(ApplicationDbContext db)
             db.Products.Add(product);
         }
 
+        if (string.IsNullOrWhiteSpace(product.ImageUrl))
+        {
+            foreach (var input in batch.Offers)
+            {
+                if (Uri.TryCreate(input.ImageUrl, UriKind.Absolute, out var image)
+                    && image.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(image.UserInfo))
+                {
+                    product.ImageUrl = image.AbsoluteUri;
+                    break;
+                }
+            }
+        }
+
         int added = 0;
         foreach (var input in batch.Offers)
         {
@@ -122,5 +135,5 @@ public sealed class SellerOfferImporter(ApplicationDbContext db)
 
     private sealed record OfferInput(
         string SellerName, decimal Price, decimal? OriginalPrice, string Currency,
-        string Availability, string SourceUrl, DateTimeOffset RecordedAt);
+        string Availability, string SourceUrl, DateTimeOffset RecordedAt, string? ImageUrl);
 }

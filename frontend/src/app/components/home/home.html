@@ -245,7 +245,7 @@
           <input
             type="range"
             min="1000"
-            max="15000"
+            max="100000"
             step="500"
             [(ngModel)]="maxPrice">
         </div>
@@ -525,7 +525,7 @@
       <h2>Compare Seller Prices</h2>
 
       <p class="comparison-subtitle">
-        Compare available offers for this product.
+        Compare seller prices and stock for this product.
       </p>
 
       <div class="seller-list">
@@ -536,32 +536,36 @@
 
             <div class="seller-name">
               <h3>{{ offer.seller }}</h3>
-              <p>★ {{ offer.rating }} seller rating</p>
             </div>
 
             <div class="seller-price">
               <span>Price</span>
               <h3>Rs. {{ offer.price | number }}</h3>
-            </div>
-
-            <div class="seller-delivery">
-              <span>Delivery</span>
-              <p>{{ offer.delivery }}</p>
+              @if (offer.stock === 'In stock' && offer.price === lowestAvailablePrice) {
+  <p><strong>Lowest available price</strong></p>
+}
             </div>
 
             <div class="seller-stock">
               <span>Availability</span>
               <p>{{ offer.stock }}</p>
+              @if (offer.website) {
+                <a [href]="offer.website" target="_blank" rel="noopener noreferrer">
+                  Visit Seller
+                </a>
+              }
             </div>
 
           </div>
 
+        } @empty {
+          <p>No seller offers to display for this product.</p>
         }
 
       </div>
 
       <p class="demo-notice">
-        These are illustrative seller offers, not verified live prices.
+        Prices and stock reflect the latest scrape. Purchases are completed on the seller’s website.
       </p>
 
     </div>
@@ -574,12 +578,12 @@
       <h2>Price History</h2>
 
       <p class="comparison-subtitle">
-        Example price movement over the last six months.
+        Prices recorded during product collection.
       </p>
 
       <div class="history-chart">
 
-        @for (history of priceHistory; track history.month) {
+        @for (history of priceHistory; track $index) {
 
           <div class="history-item">
 
@@ -603,13 +607,11 @@
 
           </div>
 
+        } @empty {
+          <p>No price records to display for this product.</p>
         }
 
       </div>
-
-      <p class="demo-notice">
-        Historical values are sample data for the frontend demonstration.
-      </p>
 
     </div>
 

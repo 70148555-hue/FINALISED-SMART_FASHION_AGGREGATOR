@@ -66,10 +66,28 @@ def pkr_price(value):
     return price
 
 
+def product_image(value):
+    images = value if isinstance(value, list) else [value]
+    for image in images:
+        if isinstance(image, dict):
+            image = image.get("contentUrl") or image.get("url")
+        if isinstance(image, str):
+            url = image.strip()
+            if url.startswith("//"):
+                url = "https:" + url
+            try:
+                parts = urlparse(url)
+                if parts.scheme == "https" and parts.hostname and not parts.username:
+                    return url
+            except ValueError:
+                continue
+    return None
+
+
 def extract_offer(html, sku=None):
     parser = StructuredData()
     parser.feed(html)
-    candidates = set()
+    candidates = {}
     for script in parser.scripts:
         try:
             data = json.loads(script, parse_float=Decimal)
@@ -101,15 +119,22 @@ def extract_offer(html, sku=None):
                     "SoldOut": "out-of-stock",
                     "Discontinued": "out-of-stock",
                 }.get(stock, "unknown")
-                candidates.add((price, availability, str(offer.get("sku", product.get("sku", "")))))
+                sku_value = str(offer.get("sku", product.get("sku", "")))
+                key = (price, availability, sku_value)
+                image_url = product_image(product.get("image"))
+                if key not in candidates or (not candidates[key] and image_url):
+                    candidates[key] = image_url
     if len(candidates) != 1:
         raise ValueError(
             f"Found {len(candidates)} usable PKR offers. Verify the SKU and variant. "
             "If the page does not expose a PKR offer in JSON-LD, use another permitted listing "
             "or write an adapter for that source."
         )
-    price, availability, _ = candidates.pop()
-    return {"price": format(price, ".2f"), "availability": availability}
+    (price, availability, _), image_url = next(iter(candidates.items()))
+    offer = {"price": format(price, ".2f"), "availability": availability}
+    if image_url:
+        offer["imageUrl"] = image_url
+    return offer
 
 
 class ListingRedirectHandler(HTTPRedirectHandler):

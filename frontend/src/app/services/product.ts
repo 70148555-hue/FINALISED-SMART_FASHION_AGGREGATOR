@@ -33,6 +33,8 @@ export interface ProductPrice {
   seller: Seller;
   price: number;
   recordedAt: string;
+  availability?: string | null;
+sourceUrl?: string | null
 }
 
 export interface ProductPayload {

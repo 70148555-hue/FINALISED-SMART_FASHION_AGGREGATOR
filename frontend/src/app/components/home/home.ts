@@ -73,7 +73,7 @@ showRegister = false;
   searchText = '';
   selectedCategory = 'All';
   selectedBrand = 'All';
-  maxPrice = 15000;
+  maxPrice = 100000;
   sortBy = 'featured';
 showLogin = false;
 isLoggedIn = false;
@@ -123,7 +123,15 @@ logout(): void {
 
   // SELLER OFFERS
   sellerOffers: SellerOffer[] = [];
+get lowestAvailablePrice(): number | null {
+  const availableOffers = this.sellerOffers.filter(
+    offer => offer.stock === 'In stock'
+  );
 
+  return availableOffers.length
+    ? Math.min(...availableOffers.map(offer => offer.price))
+    : null;
+}
   // PRICE HISTORY
   priceHistory: { month: string; price: number }[] = [];
 
@@ -132,7 +140,8 @@ logout(): void {
     Men: '/images/tshirt.jpg',
     Women: '/images/handbag.jpg',
     Shoes: '/images/shoes.jpg',
-    Accessories: '/images/watch.jpg'
+    Accessories: '/images/watch.jpg',
+    Clothing: '/images/tshirt.jpg',
   };
 
   getLocalProductImage(id: number): string {
@@ -238,7 +247,8 @@ closeRegister(): void {
 
           id: item.id,
           name: item.name,
-          image: this.categoryImages[item.name] ||
+          
+          image: this.categoryImages [item.name] ||
             'https://placehold.co/600x600?text=Category'
 
         }));
@@ -299,19 +309,27 @@ closeRegister(): void {
     );
 
     // ACTUAL SELLER PRICES
-    this.sellerOffers = offers.map(item => ({
+    const latestFirst = [...offers].sort(
+  (a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt) || b.id - a.id
+);
 
-      seller: item.seller?.name || 'Unknown Seller',
-      price: Number(item.price),
+const latestBySeller = latestFirst.filter(
+  (offer, index, rows) =>
+    rows.findIndex(row => row.sellerId === offer.sellerId) === index
+);
 
-      // These fields are not supplied by the current API.
-      rating: 0,
-      delivery: 'Not provided',
-      stock: 'Not provided',
-
-      website: item.seller?.website || ''
-
-    }));
+this.sellerOffers = latestBySeller.map(item => ({
+  
+  seller: item.seller?.name || 'Unknown Seller',
+  price: Number(item.price),
+  rating: 0,
+  delivery: 'Not provided',
+  stock:
+    item.availability === 'in-stock' ? 'In stock' :
+    item.availability === 'out-of-stock' ? 'Out of stock' :
+    'Availability unknown',
+  website: item.sourceUrl || undefined
+}));
 
     // ACTUAL RECORDED PRICE HISTORY
     this.priceHistory = offers
@@ -567,7 +585,7 @@ closeRegister(): void {
     this.selectedCategory = 'All';
     this.selectedBrand = 'All';
 
-    this.maxPrice = 15000;
+    this.maxPrice = 100000;
     this.sortBy = 'featured';
 
     this.showSearchSuggestions = false;
